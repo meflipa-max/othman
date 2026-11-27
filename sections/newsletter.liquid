@@ -1,0 +1,37 @@
+<section class="newsletter" id="{{ section.settings.anchor | default: 'newsletter' }}">
+  <div class="newsletter__inner" data-reveal>
+    <h2 class="newsletter__heading">{{ section.settings.heading | escape }}</h2>
+    {%- if section.settings.text != blank -%}<div class="newsletter__text">{{ section.settings.text }}</div>{%- endif -%}
+
+    {%- form 'customer', id: 'NewsletterForm', class: 'newsletter__form' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      {%- if form.posted_successfully? -%}
+        <p class="newsletter__msg" role="status">{{ 'newsletter.success' | t }}</p>
+      {%- else -%}
+        <div class="field">
+          <label class="visually-hidden" for="NewsletterEmail">{{ 'newsletter.email' | t }}</label>
+          <input id="NewsletterEmail" type="email" name="contact[email]" required autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="{{ 'newsletter.email' | t }}" {% if form.errors %}aria-invalid="true" aria-describedby="NewsletterError"{% endif %}>
+          <button type="submit" class="field__btn" aria-label="{{ 'newsletter.subscribe' | t }}">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h15M11 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+        </div>
+        {%- if form.errors -%}
+          <p class="newsletter__msg newsletter__msg--error" id="NewsletterError" role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "class": "section-newsletter",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Be first on the rail" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Register to our newsletter for drops and early access.</p>" },
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "newsletter" }
+  ],
+  "presets": [{ "name": "Newsletter" }]
+}
+{% endschema %}

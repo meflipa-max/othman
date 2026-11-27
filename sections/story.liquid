@@ -1,0 +1,46 @@
+<section class="story" id="{{ section.settings.anchor | default: 'story' }}">
+  <div class="story__grid{% if section.settings.image == blank %} story__grid--text{% endif %}">
+    <div class="story__copy" data-reveal>
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'label' -%}
+            <p class="label" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+          {%- when 'heading' -%}
+            <h2 class="story__heading" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</h2>
+          {%- when 'text' -%}
+            <div class="story__text" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+          {%- when 'button' -%}
+            {%- if block.settings.label != blank -%}
+              <a class="btn btn--line" href="{{ block.settings.href | default: '#shop' }}" {{ block.shopify_attributes }}><span>{{ block.settings.label | escape }}</span></a>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+    {%- if section.settings.image != blank -%}
+      <div class="story__media">
+        {{ section.settings.image | image_url: width: 1400 | image_tag: widths: '600, 900, 1200, 1400', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', class: 'story__img' }}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Story",
+  "class": "section-story",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "story" }
+  ],
+  "blocks": [
+    { "type": "label", "name": "Label", "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "AW 26" }] },
+    { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "The Sense of Tradition" }] },
+    { "type": "text", "name": "Text", "settings": [{ "type": "richtext", "id": "text", "label": "Text", "default": "<p>Tell the story of the collection here.</p>" }] },
+    { "type": "button", "name": "Button", "settings": [
+      { "type": "text", "id": "label", "label": "Label", "default": "Shop the rail" },
+      { "type": "text", "id": "href", "label": "Link", "default": "#shop" }
+    ] }
+  ],
+  "presets": [{ "name": "Story", "blocks": [{ "type": "label" }, { "type": "heading" }, { "type": "text" }] }]
+}
+{% endschema %}

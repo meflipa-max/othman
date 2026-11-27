@@ -1,0 +1,59 @@
+{%- comment -%}
+  One piece on the rail (the link + its frame). The real photos are placed by othman.js.
+  Accepts: product, index, color_index, color_value (optional: this piece is one colour of the product)
+{%- endcomment -%}
+{%- liquid
+  assign colored = false
+  if color_value != blank and color_index != blank
+    assign colored = true
+  endif
+  assign cv = nil
+  if colored
+    for v in product.variants
+      if v.options[color_index] == color_value
+        if cv == nil or cv.available == false and v.available
+          assign cv = v
+        endif
+      endif
+    endfor
+  endif
+
+  assign front = nil
+  if cv and cv.featured_media
+    assign fsrc = cv.featured_media.preview_image.src | downcase
+    unless fsrc contains '_rail-'
+      assign front = cv.featured_media
+    endunless
+  endif
+  if front == nil
+    for m in product.media
+      if m.media_type == 'image'
+        assign msrc = m.preview_image.src | downcase
+        unless msrc contains '_rail-'
+          assign front = m
+          break
+        endunless
+      endif
+    endfor
+  endif
+
+  assign url = product.url
+  assign label = product.title
+  assign price = product.price
+  if cv
+    assign url = product.url | append: '?variant=' | append: cv.id
+    assign label = product.title | append: ' — ' | append: color_value
+    assign price = cv.price
+  endif
+-%}
+<a class="garment" href="{{ url }}" data-garment data-index="{{ index }}" aria-label="{{ label | escape }} – {{ price | money | strip_html | escape }}">
+  <span class="garment__shadow" aria-hidden="true"></span>
+  <span class="garment__swing">
+    <span class="garment__cast" aria-hidden="true"><span class="garment__cast-frame"></span></span>
+    <span class="garment__frame" aria-hidden="true">
+      {%- if front -%}
+        {{ front.preview_image | image_url: width: 600 | image_tag: class: 'garment__still', loading: 'lazy', alt: '' }}
+      {%- endif -%}
+    </span>
+  </span>
+</a>

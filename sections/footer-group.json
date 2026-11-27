@@ -1,0 +1,17 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "social_heading": "Follow",
+        "menu_heading": "Info",
+        "menu": "footer",
+        "legal_heading": "Legal",
+        "show_payment_icons": true
+      }
+    }
+  },
+  "order": ["footer"]
+}

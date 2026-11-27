@@ -1,0 +1,28 @@
+<section class="page-wrap page-wrap--narrow">
+  {%- form 'contact', class: 'contact-form', id: 'ContactForm' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="form-msg" role="status">{{ 'contact.success' | t }}</p>
+    {%- elsif form.errors -%}
+      <div class="form-msg form-msg--error" role="alert">{{ form.errors | default_errors }}</div>
+    {%- endif -%}
+    <div class="form-grid">
+      <div class="input">
+        <label for="ContactName">{{ 'contact.name' | t }}</label>
+        <input id="ContactName" type="text" name="contact[{{ 'contact.name' | t }}]" autocomplete="name" value="{{ form.name }}">
+      </div>
+      <div class="input">
+        <label for="ContactEmail">{{ 'contact.email' | t }} *</label>
+        <input id="ContactEmail" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email }}">
+      </div>
+      <div class="input input--full">
+        <label for="ContactBody">{{ 'contact.message' | t }}</label>
+        <textarea id="ContactBody" rows="6" name="contact[body]">{{ form.body }}</textarea>
+      </div>
+    </div>
+    <button type="submit" class="btn btn--solid">{{ 'contact.send' | t }}</button>
+  {%- endform -%}
+</section>
+
+{% schema %}
+{ "name": "Contact form", "class": "section-contact-form", "settings": [], "presets": [{ "name": "Contact form" }] }
+{% endschema %}

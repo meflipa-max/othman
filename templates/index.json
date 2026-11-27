@@ -1,0 +1,109 @@
+{
+  "sections": {
+    "marquee": {
+      "type": "marquee",
+      "settings": {
+        "text": "Black Friday · Tutto scontato del 70% · Black Friday · Everything 70% off",
+        "speed": 36
+      }
+    },
+    "rail": {
+      "type": "rail",
+      "settings": {
+        "limit": 40,
+        "heading": "Black Friday",
+        "hint_desktop": "Passa sopra per girare — clicca per scegliere",
+        "hint_mobile": "Scorri l'appendino — tocca per scegliere",
+        "anchor": "shop",
+        "show_demo": true,
+        "show_filters": true,
+        "filter_all": "Tutti",
+        "show_plain": false,
+        "collection": "black-friday-26",
+        "show_all_button": true,
+        "all_label": "Tutti i capi"
+      },
+      "blocks": {
+        "col_black_friday": {
+          "type": "collection",
+          "settings": {
+            "collection": "black-friday-26",
+            "label": "Black Friday"
+          }
+        },
+        "filter_men": {
+          "type": "filter",
+          "settings": {
+            "label": "Uomo",
+            "tags": "uomo, men, man, male, homme, maschile, maschio"
+          }
+        },
+        "filter_women": {
+          "type": "filter",
+          "settings": {
+            "label": "Donna",
+            "tags": "donna, women, woman, female, femme, femminile, femmina"
+          }
+        }
+      },
+      "block_order": [
+        "col_black_friday",
+        "filter_men",
+        "filter_women"
+      ]
+    },
+    "story": {
+      "type": "story",
+      "blocks": {
+        "label": {
+          "type": "label",
+          "settings": {
+            "text": "AW 26"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "The Sense of Tradition"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The AW26 collection reinterprets the rich heritage of traditional Kurdish folklore through a contemporary lens, merging cultural influences with modern silhouettes and refined design.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Back to the rail",
+            "href": "#shop"
+          }
+        }
+      },
+      "block_order": [
+        "label",
+        "heading",
+        "text",
+        "button"
+      ],
+      "settings": {
+        "anchor": "story"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "heading": "Be first on the rail",
+        "text": "<p>Register to our newsletter for drops and early access.</p>",
+        "anchor": "newsletter"
+      }
+    }
+  },
+  "order": [
+    "rail",
+    "marquee",
+    "story",
+    "newsletter"
+  ]
+}

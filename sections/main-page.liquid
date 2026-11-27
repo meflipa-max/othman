@@ -1,0 +1,10 @@
+<section class="page-wrap page-wrap--narrow">
+  <header class="page-head">
+    <h1 class="page-title">{{ page.title | escape }}</h1>
+  </header>
+  <div class="rte">{{ page.content }}</div>
+</section>
+
+{% schema %}
+{ "name": "Page", "class": "section-main-page", "settings": [] }
+{% endschema %}

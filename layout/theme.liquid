@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" class="no-js">
+  <head>
+    <meta charset="utf-8">
+    {%- comment -%}
+      One-page shop: the product page and the cart page are not used. A product link opens that piece on the rail
+      (with its colour / size), the cart page opens the cart drawer. Checkout is Shopify's. Not in the theme editor.
+    {%- endcomment -%}
+    {%- unless request.design_mode -%}
+      {%- if template.name == 'product' -%}
+        <script>(function(){var q=new URLSearchParams(location.search),v=q.get('variant');location.replace({{ routes.root_url | json }}+'?piece='+encodeURIComponent({{ product.handle | json }})+(v?'&variant='+encodeURIComponent(v):'')+'#shop');})();</script>
+      {%- elsif template.name == 'cart' -%}
+        <script>location.replace({{ routes.root_url | json }}+'?cart=open');</script>
+      {%- endif -%}
+    {%- endunless -%}
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0b">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {%- if template.suffix == 'foto-appendino' -%}<meta name="robots" content="noindex, nofollow">{%- endif -%}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- else -%}
+      {%- comment -%} the full OTHMAN wordmark (not the O mark) {%- endcomment -%}
+      <link rel="icon" type="image/png" sizes="48x48" href="{{ 'favicon-48.png' | asset_url }}">
+      <link rel="icon" type="image/png" sizes="32x32" href="{{ 'favicon-32.png' | asset_url }}">
+      <link rel="apple-touch-icon" href="{{ 'apple-touch-icon.png' | asset_url }}">
+    {%- endif -%}
+    <link rel="preload" href="{{ 'michroma-latin.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ 'archivo-latin.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; {{ current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} &ndash; {{ 'general.page' | t: page: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+    {% if page_description %}
+      <meta name="description" content="{{ page_description | escape }}">
+    {% endif %}
+    {% render 'meta-tags' %}
+
+    <style>
+      @font-face {
+        font-family: 'Michroma';
+        src: url('{{ 'michroma-latin.woff2' | asset_url }}') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Archivo';
+        src: url('{{ 'archivo-latin.woff2' | asset_url }}') format('woff2');
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+      :root {
+        --c-bg: {{ settings.color_background }};
+        --c-ink: {{ settings.color_text }};
+        --c-muted: {{ settings.color_muted }};
+        --c-light: {{ settings.color_spotlight }};
+        --c-accent: {{ settings.color_accent }};
+      }
+    </style>
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+
+    <script>
+      document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+      window.OTHMAN = {
+        moneyFormat: {{ shop.money_format | json }},
+        routes: {
+          root: {{ routes.root_url | json }},
+          cart: {{ routes.cart_url | json }},
+          cartAdd: {{ routes.cart_add_url | json }},
+          cartChange: {{ routes.cart_change_url | json }}
+        },
+        strings: {
+          addToBag: {{ 'products.add_to_bag' | t | json }},
+          adding: {{ 'products.adding' | t | json }},
+          added: {{ 'products.added' | t | json }},
+          soldOut: {{ 'products.sold_out' | t | json }},
+          unavailable: {{ 'products.unavailable' | t | json }},
+          comingSoon: {{ 'products.coming_soon' | t | json }},
+          front: {{ 'products.front' | t | json }},
+          back: {{ 'products.back' | t | json }},
+          side: {{ 'products.side' | t | json }},
+          colour: {{ 'products.colour' | t | json }},
+          viewDetails: {{ 'products.view_details' | t | json }},
+          remove: {{ 'cart.remove' | t | json }},
+          error: {{ 'cart.error' | t | json }},
+          empty: {{ 'cart.empty' | t | json }},
+          quantity: {{ 'cart.quantity' | t | json }},
+          choose: {{ 'products.choose' | t | json }},
+          chooseSize: {{ 'products.choose_size' | t | json }},
+          onlyLeft: {{ 'products.only_left' | t | json }},
+          lastOne: {{ 'products.last_one' | t | json }},
+          colours: {{ 'products.colours' | t | json }},
+          backToRail: {{ 'cart.continue' | t | json }},
+          size: {{ 'cart.size' | t | json }},
+          pieces: {{ 'products.pieces' | t | json }}
+        }
+      };
+    </script>
+    <script src="{{ 'othman.js' | asset_url }}" defer></script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="template-{{ template.name }}{% if template.suffix %} template-{{ template.name }}--{{ template.suffix }}{% endif %}">
+    <a class="skip-link" href="#MainContent">{{ 'general.skip_to_content' | t }}</a>
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" class="main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {% render 'cart-drawer' %}
+    <div class="grain" aria-hidden="true"></div>
+  </body>
+</html>

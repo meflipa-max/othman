@@ -1,0 +1,48 @@
+{%- comment -%}
+  "Foto appendino": the tool the shop uses to prepare hanger photos for the rail (in the browser, nothing is uploaded).
+  Open it at  /?view=foto-appendino  (template index.foto-appendino; not linked anywhere, not indexed).
+{%- endcomment -%}
+{%- liquid
+  assign coll = section.settings.collection
+  if coll != blank
+    assign coll_url = coll.url | append: '/products.json?limit=250'
+  endif
+-%}
+{%- capture tt_raw -%}{%- render 'turntables' -%}{%- endcapture -%}
+{%- capture missing -%}
+  {%- for product in collections.all.products -%}
+    {%- assign has = false -%}
+    {%- if product.metafields.custom.rail_photos.value.size > 0 -%}{%- assign has = true -%}{%- endif -%}
+    {%- for img in product.images -%}{%- assign s = img.src | downcase -%}{%- if s contains '_rail-' -%}{%- assign has = true -%}{%- endif -%}{%- endfor -%}
+    {%- assign tt_key = product.handle | prepend: '"' | append: '": {' -%}
+    {%- if tt_raw contains tt_key -%}{%- assign has = true -%}{%- endif -%}
+    {%- unless has -%}<li><a href="{{ routes.root_url }}?view=foto-appendino&prodotto={{ product.handle | url_encode }}">{{ product.title | escape }}</a></li>{%- endunless -%}
+  {%- endfor -%}
+{%- endcapture -%}
+<div class="page-wrap hs-wrap">
+  {%- if missing != blank -%}
+    <div class="hs hs-missing">
+      <section class="hs__step">
+        <h2 class="hs__h"><span>!</span> Capi attivi senza foto appendino (non compaiono sull'appendino)</h2>
+        <ul class="hs__missing">{{ missing }}</ul>
+        <p class="hs__note">Clicca un capo per prepararne le foto qui sotto. I prodotti in bozza non sono elencati.</p>
+      </section>
+    </div>
+  {%- endif -%}
+  <div data-hanger-studio
+       data-root="{{ routes.root_url }}"
+       data-admin="https://{{ shop.permanent_domain }}/admin"
+       {% if coll_url %}data-collection-url="{{ coll_url }}"{% endif %}>
+    <noscript>Questo strumento ha bisogno di JavaScript.</noscript>
+  </div>
+</div>
+<script src="{{ 'hanger-studio.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Hanger photo tool",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Products listed first (the rail's collection)" }
+  ]
+}
+{% endschema %}

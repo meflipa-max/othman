@@ -1,0 +1,106 @@
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  comment
+    Product page = product photos only. Hanger photos (*_rail-*) belong to the rail and its viewer.
+  endcomment
+  assign front = nil
+  assign back = nil
+  if current.featured_media
+    assign fsrc = current.featured_media.preview_image.src | downcase
+    unless fsrc contains '_rail-'
+      assign front = current.featured_media
+      assign back = current.featured_media
+    endunless
+  endif
+  if front == nil
+    for m in product.media
+      if m.media_type == 'image'
+        assign msrc = m.preview_image.src | downcase
+        unless msrc contains '_rail-'
+          if front == nil
+            assign front = m
+          elsif back == nil
+            assign back = m
+          endif
+        endunless
+      endif
+    endfor
+  endif
+  if back == nil
+    assign back = front
+  endif
+  assign front_alt = front.alt | default: product.title | escape
+  assign back_alt = back.alt | default: product.title | escape
+-%}
+<section class="product-page" data-product-page>
+  <div class="product-page__stage">
+    <div class="viewer__turn viewer__turn--page" data-viewer-turn>
+      <canvas class="viewer__canvas" data-viewer-canvas aria-hidden="true"></canvas>
+      {%- if front -%}
+        {{ front.preview_image | image_url: width: 1200 | image_tag: widths: '600, 900, 1200', sizes: '(min-width: 750px) 50vw, 90vw', class: 'viewer__still viewer__still--front', loading: 'eager', alt: front_alt }}
+        {{ back.preview_image | image_url: width: 1200 | image_tag: widths: '600, 900, 1200', sizes: '(min-width: 750px) 50vw, 90vw', class: 'viewer__still viewer__still--back', loading: 'lazy', alt: back_alt }}
+      {%- endif -%}
+      <span class="viewer__loading" data-viewer-loading></span>
+    </div>
+    <p class="viewer__hint label">{{ 'products.turn_hint' | t }}</p>
+  </div>
+
+  <div class="product-page__panel">
+    <div class="pinfo" data-pinfo>
+      {%- if product.type != blank -%}<p class="label">{{ product.type | escape }}</p>{%- endif -%}
+      <h1 class="pinfo__title">{{ product.title | escape }}</h1>
+      <p class="pinfo__price">
+        <span data-price>{{ current.price | money }}</span>
+        <s class="pinfo__compare" data-compare>{% if current.compare_at_price > current.price %}{{ current.compare_at_price | money }}{% endif %}</s>
+      </p>
+
+      {%- form 'product', product, class: 'pinfo__form', data-product-form: '' -%}
+        <input type="hidden" name="id" value="{{ current.id }}">
+        {%- unless product.has_only_default_variant -%}
+          {%- for option in product.options_with_values -%}
+            {%- assign oi = forloop.index0 -%}
+            <fieldset class="opt{% if option.values.size < 2 %} is-single{% endif %}" data-option-index="{{ oi }}">
+              <legend class="label">{{ option.name | escape }}</legend>
+              <div class="opt__values">
+                {%- for value in option.values -%}
+                  <label class="opt__btn">
+                    <input type="radio" name="opt-{{ oi }}" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                    <span>{{ value | escape }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endfor -%}
+          <noscript>
+            <select name="id" class="pinfo__noscript">
+              {%- for v in product.variants -%}
+                <option value="{{ v.id }}" {% if v == current %}selected{% endif %} {% unless v.available %}disabled{% endunless %}>{{ v.title }} – {{ v.price | money }}</option>
+              {%- endfor -%}
+            </select>
+          </noscript>
+        {%- endunless -%}
+        <button type="submit" class="btn btn--solid btn--block" data-add {% unless current.available %}disabled{% endunless %}>
+          {%- if current.available -%}{{ 'products.add_to_bag' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}
+        </button>
+        <p class="pinfo__msg" data-form-msg role="status"></p>
+      {%- endform -%}
+
+      {%- if product.description != blank -%}
+        <div class="pinfo__desc rte">{{ product.description }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <script type="application/json" data-turntables>{}</script>
+  <script type="application/json" data-product-json>
+    {% render 'garment-json', product: product %}
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Product",
+  "class": "section-main-product",
+  "settings": []
+}
+{% endschema %}

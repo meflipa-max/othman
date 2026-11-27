@@ -1,0 +1,271 @@
+{%- liquid
+  comment
+    Order of the pieces on the rail, easiest first:
+    1. "Pieces on the rail" (product list in the theme editor): pick the products and drag them into order.
+    2. otherwise the chosen collection, in its own order (set the collection to "Ordina: manualmente" and drag).
+    3. otherwise all products.
+  endcomment
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections.all
+  endif
+  assign products = source.products
+  if section.settings.products != blank and section.settings.products.size > 0
+    assign products = section.settings.products
+  endif
+
+  comment
+    Several collections ("Collection" blocks): the rail holds the pieces of all of them, a row of buttons picks
+    the collection shown (each in its own order); the heading becomes the collection's name.
+  endcomment
+  assign col_blocks = section.blocks | where: 'type', 'collection'
+  assign all_label = section.settings.all_label | default: 'Tutti i capi'
+  assign first_label = ''
+  assign rail_count = products.size
+  if col_blocks.size > 0
+    comment
+      No `concat` here: concatenating collection.products gives an empty list on Shopify.
+      snippets/rail-items walks the collections one after the other; here we only count.
+    endcomment
+    assign rail_count = 0
+    for b in col_blocks
+      if b.settings.collection != blank
+        assign rail_count = rail_count | plus: b.settings.collection.products_count
+        if first_label == '' and b.settings.collection.products_count > 0
+          assign first_label = b.settings.label | default: b.settings.collection.title
+        endif
+      endif
+    endfor
+    comment
+      "All pieces": every active product with hanger photos, also the ones in no collection (after the collections' pieces),
+      so a new product is never invisible. If every collection is empty, the rail opens on "all pieces".
+    endcomment
+    if section.settings.show_all_button
+      assign rail_count = rail_count | plus: collections.all.products_count
+    endif
+    if first_label == ''
+      assign first_label = all_label
+    endif
+  endif
+  assign limit = section.settings.limit
+  assign hide_plain = true
+  if section.settings.show_plain
+    assign hide_plain = false
+  endif
+  assign use_demo = false
+  if rail_count == 0 and section.settings.show_demo
+    assign use_demo = true
+  endif
+-%}
+{%- liquid
+  if section.settings.backdrop != blank
+    assign backdrop_url = section.settings.backdrop | image_url: width: 1400
+  else
+    assign backdrop_url = 'plaster-wall.webp' | asset_url
+  endif
+-%}
+{%- comment -%} pieces whose real hanger photos ship with the theme (snippets/turntables.liquid) count as having photos {%- endcomment -%}
+{%- capture tt_raw -%}{%- render 'turntables' -%}{%- endcapture -%}
+<section class="rail" id="{{ section.settings.anchor | default: 'shop' }}" data-rail data-mode="{{ section.settings.default_mode | default: 'dark' }}" aria-labelledby="RailTitle-{{ section.id }}" style="--backdrop: url('{{ backdrop_url }}'); --smoke: url('{{ 'smoke.webp' | asset_url }}')">
+  {%- liquid
+    assign n_cols = 0
+    for b in col_blocks
+      if b.settings.collection != blank
+        assign n_cols = n_cols | plus: 1
+      endif
+    endfor
+    assign gender_blocks = section.blocks | where: 'type', 'filter'
+  -%}
+  {%- liquid
+    if section.settings.show_all_button and n_cols > 0
+      assign n_cols = n_cols | plus: 1
+    endif
+  -%}
+  {%- comment -%}
+    One screen, one shot: the studio fills the window. The heading and the collections hang on the wall above
+    the rail, the filters and the caption lie on the floor under the pieces (Rail.measure sizes the pieces to fit).
+  {%- endcomment -%}
+  <div class="rail__scene">
+    <div class="rail__stage" data-rail-stage>
+      <div class="rail__wall" aria-hidden="true"></div>
+      <div class="rail__lit" aria-hidden="true"><i></i></div>
+      <div class="rail__grade" aria-hidden="true"></div>
+      <div class="rail__shade" aria-hidden="true"></div>
+      <div class="rail__pool" aria-hidden="true"></div>
+      <div class="rail__floor" aria-hidden="true"><i></i></div>
+      <div class="rail__bar-shadow" aria-hidden="true"></div>
+      <div class="rail__bar" aria-hidden="true"><i></i></div>
+      <div class="rail__track" data-rail-track>
+        <div class="rail__inner" data-rail-inner>
+
+          {%- if use_demo -%}
+            {%- assign demo_keys = 'jacket,trousers' | split: ',' -%}
+            {%- assign demo_names = 'products.demo_jacket,products.demo_trousers' | split: ',' -%}
+            {%- for key in demo_keys -%}
+              <a class="garment" href="#" data-garment data-index="{{ forloop.index0 }}" aria-label="{{ demo_names[forloop.index0] | t }} – {{ 'products.coming_soon' | t }}">
+                <span class="garment__shadow" aria-hidden="true"></span>
+                <span class="garment__swing"><span class="garment__cast" aria-hidden="true"><span class="garment__cast-frame"></span></span><span class="garment__frame" aria-hidden="true"></span></span>
+              </a>
+            {%- endfor -%}
+          {%- else -%}
+            {%- render 'rail-items', products: products, limit: limit, mode: 'html', hide_plain: hide_plain, col_blocks: col_blocks, include_all: section.settings.show_all_button, tt_raw: tt_raw -%}
+          {%- endif -%}
+        </div>
+      </div>
+      <div class="rail__fog" aria-hidden="true"><i></i></div>
+      <div class="rail__smoke" aria-hidden="true"><b><i></i><i></i></b></div>
+      <div class="rail__beam" aria-hidden="true"></div>
+      <div class="rail__lamp" aria-hidden="true"></div>
+      <div class="rail__flare" aria-hidden="true"></div>
+      <canvas class="rail__dust" data-rail-dust aria-hidden="true"></canvas>
+      <div class="rail__haze" aria-hidden="true"></div>
+    </div>
+
+    <div class="rail__head" data-rail-head>
+      <h1 class="rail__title" id="RailTitle-{{ section.id }}" data-rail-title>{% if first_label != '' %}{{ first_label | escape }}{% else %}{{ section.settings.heading | escape }}{% endif %}</h1>
+      <div class="rail__tools">
+      {%- if n_cols > 1 -%}
+        <div class="rail__filters rail__filters--cols" data-rail-cols role="group" aria-label="{{ 'rail.collections' | t }}">
+          <span class="rail__filters-ink" data-filter-ink aria-hidden="true"></span>
+          {%- assign on = true -%}
+          {%- for b in col_blocks -%}
+            {%- if b.settings.collection != blank -%}
+              {%- assign lbl = b.settings.label | default: b.settings.collection.title -%}
+              <button type="button" class="rfilter rfilter--col" data-col="{{ b.id }}" data-heading="{{ lbl | escape }}" aria-pressed="{{ on }}" {{ b.shopify_attributes }}>
+                <span class="rfilter__name">{{ lbl | escape }}</span><sup class="rfilter__count" data-filter-count></sup>
+              </button>
+              {%- assign on = false -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if section.settings.show_all_button -%}
+            <button type="button" class="rfilter rfilter--col" data-col="all" data-heading="{{ all_label | escape }}" aria-pressed="false">
+              <span class="rfilter__name">{{ all_label | escape }}</span><sup class="rfilter__count" data-filter-count></sup>
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+        <div class="mode-toggle" role="group" aria-label="{{ 'rail.mode' | t }}">
+          <button type="button" class="mode-toggle__btn" data-rail-mode="dark" aria-pressed="{% if section.settings.default_mode == 'light' %}false{% else %}true{% endif %}">{{ 'rail.dark' | t }}</button>
+          <button type="button" class="mode-toggle__btn" data-rail-mode="light" aria-pressed="{% if section.settings.default_mode == 'light' %}true{% else %}false{% endif %}">{{ 'rail.light' | t }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rail__dock" data-rail-dock>
+      <div class="rail__caption" data-rail-caption aria-live="polite">
+        <p class="rail__caption-name" data-caption-name><span class="hint-fine">{{ section.settings.hint_desktop | escape }}</span><span class="hint-touch">{{ section.settings.hint_mobile | escape }}</span></p>
+        <p class="rail__caption-meta" data-caption-meta></p>
+        <button type="button" class="btn btn--line rail__caption-btn" data-caption-btn hidden><span>{{ 'products.choose_size' | t }}</span></button>
+      </div>
+      <div class="rail__filterbar" data-rail-filterbar>
+      {%- if section.settings.show_filters and gender_blocks.size > 0 -%}
+        <div class="rail__filters" data-rail-filters role="group" aria-label="{{ 'rail.filters' | t }}">
+          <span class="rail__filters-ink" data-filter-ink aria-hidden="true"></span>
+          <button type="button" class="rfilter" data-filter="all" aria-pressed="true">
+            <span class="rfilter__name">{{ section.settings.filter_all | default: 'All' | escape }}</span><sup class="rfilter__count" data-filter-count></sup>
+          </button>
+          {%- for block in gender_blocks -%}
+            <button type="button" class="rfilter" data-filter="{{ block.id }}" data-filter-words="{{ block.settings.tags | downcase | escape }}" aria-pressed="false" {{ block.shopify_attributes }}>
+              <span class="rfilter__name">{{ block.settings.label | escape }}</span><sup class="rfilter__count" data-filter-count></sup>
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_type_filters -%}
+        <div class="rail__filters rail__filters--type" data-rail-types data-all-label="{{ section.settings.filter_all | default: 'All' | escape }}" role="group" aria-label="{{ 'rail.types' | t }}" hidden>
+          <span class="rail__filters-ink" data-filter-ink aria-hidden="true"></span>
+        </div>
+      {%- endif -%}
+
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-rail-data>
+    [
+      {%- if use_demo -%}
+        {%- render 'rail-demo-json' -%}
+      {%- else -%}
+        {%- render 'rail-items', products: products, limit: limit, mode: 'json', hide_plain: hide_plain, col_blocks: col_blocks, include_all: section.settings.show_all_button, tt_raw: tt_raw -%}
+      {%- endif -%}
+    ]
+  </script>
+  <script type="application/json" data-turntables>{% render 'turntables' %}</script>
+
+  {%- render 'viewer' -%}
+
+  {%- if request.design_mode -%}
+    {%- capture missing -%}
+      {%- for product in collections.all.products -%}
+        {%- assign has = false -%}
+        {%- if product.metafields.custom.rail_photos.value.size > 0 -%}{%- assign has = true -%}{%- endif -%}
+        {%- for img in product.images -%}{%- assign s = img.src | downcase -%}{%- if s contains '_rail-' -%}{%- assign has = true -%}{%- endif -%}{%- endfor -%}
+        {%- assign tt_key = product.handle | prepend: '"' | append: '": {' -%}
+        {%- if tt_raw contains tt_key -%}{%- assign has = true -%}{%- endif -%}
+        {%- unless has -%}<li>{{ product.title | escape }}</li>{%- endunless -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if missing != blank -%}
+      <div class="rail__editor-note">
+        <b>Non appesi: manca la "Foto appendino"</b> (visibile solo nell'editor del tema)
+        <ul>{{ missing }}</ul>
+        Prepara le foto con lo strumento <a href="{{ routes.root_url }}?view=foto-appendino" target="_blank" rel="noopener">Foto appendino</a> e caricale nel prodotto.
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "The rail",
+  "class": "section-rail",
+  "settings": [
+    { "type": "header", "content": "Pieces and their order" },
+    { "type": "product_list", "id": "products", "label": "Pieces on the rail (drag to change the order)", "limit": 50, "info": "Pick the products to hang and drag them into the order you want, left to right. A product with several colours hangs once per colour, next to each other (colour order = order of the colour values in the product). Leave empty to use the collection below." },
+    { "type": "collection", "id": "collection", "label": "Or: collection on the rail", "info": "Used when the list above is empty. The pieces follow the collection's sort order: set it to 'Manually' in Products > Collections and drag them there. Empty = all products." },
+    { "type": "range", "id": "limit", "label": "Max pieces", "min": 2, "max": 48, "step": 1, "default": 40 },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Black Friday" },
+    { "type": "text", "id": "hint_desktop", "label": "Hint (desktop)", "default": "Hover to turn — click to choose" },
+    { "type": "text", "id": "hint_mobile", "label": "Hint (mobile)", "default": "Swipe the rail — tap to choose" },
+    { "type": "image_picker", "id": "backdrop", "label": "Wall texture (optional)", "info": "The wall behind the rail. Empty = worn white plaster. Use a large, sharp, light texture: the theme darkens it and lights it with the spotlight." },
+    { "type": "select", "id": "default_mode", "label": "Default look", "options": [{ "value": "dark", "label": "Dark studio" }, { "value": "light", "label": "Light studio" }], "default": "dark" },
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "shop" },
+    { "type": "checkbox", "id": "show_demo", "label": "Show preview pieces while the collection is empty", "default": true },
+    { "type": "checkbox", "id": "show_plain", "label": "Also hang products without hanger photos", "default": false, "info": "Off: only products (and colours) with real hanger photos (Foto appendino) hang on the rail. On: the others hang as a plain product photo." },
+    { "type": "header", "content": "Filters" },
+    { "type": "checkbox", "id": "show_filters", "label": "Show filters above the rail", "default": true, "info": "Add one Filter block per filter (e.g. Uomo, Donna). A product matches a filter when one of its tags is in the filter's tag list. Products tagged unisex, or with none of the filter tags, appear under every filter." },
+    { "type": "text", "id": "filter_all", "label": "Label of the 'all pieces' filter", "default": "Tutti" },
+    { "type": "checkbox", "id": "show_all_button", "label": "Collections row: add an 'all pieces' button", "default": true, "info": "Shows every active product that has hanger photos, also products that are in no collection (they come after the collections' pieces). If the collections are empty, the rail opens on it." },
+    { "type": "text", "id": "all_label", "label": "Name of the 'all pieces' button", "default": "Tutti i capi" },
+    { "type": "checkbox", "id": "show_type_filters", "label": "Show garment-type filters", "default": true, "info": "A second row of filters built automatically from each product's type (Shopify: Product > Product organization > Type), e.g. T-shirt, Felpe, Pantaloni. Products with the same type are grouped." }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Name on the rail", "info": "Shown on its filter button and as the big heading when it is chosen. Empty = the collection's title. The first collection is the one shown when the page opens; drag the blocks to change the order." }
+      ]
+    },
+    {
+      "type": "filter",
+      "name": "Filter",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Uomo" },
+        { "type": "text", "id": "tags", "label": "Product tags (comma separated)", "default": "uomo, men, man, male, homme", "info": "Case does not matter." }
+      ]
+    }
+  ],
+  "max_blocks": 16,
+  "presets": [{
+    "name": "The rail",
+    "blocks": [
+      { "type": "filter", "settings": { "label": "Uomo", "tags": "uomo, men, man, male, homme" } },
+      { "type": "filter", "settings": { "label": "Donna", "tags": "donna, women, woman, female, femme" } }
+    ]
+  }]
+}
+{% endschema %}

@@ -1,0 +1,175 @@
+{%- comment -%}
+  Outputs a JSON object describing a product for the rail / viewer / product page.
+  Front / back = product photos (gallery), hanger photos excluded.
+  Hanger photos (file names *_rail-front / _rail-side / _rail-back) live in the product metafield
+  custom.rail_photos (list of images) and are used only on the rail and in its viewer.
+  For a product with colour variants, tag them by colour in the file name:
+    <anything>--<colour-handle>_rail-front_wNNN-NNN.png   (e.g. uncut-pant--grigio_rail-front_w200-802.png)
+  Accepts:
+    product
+    rail          true on the rail: include the hanger photos
+    color_index   index of the colour option (when the garment is one colour of the product)
+    color_value   the colour this garment shows: only its variants are listed, preselected
+{%- endcomment -%}
+{%- liquid
+  assign tags_str = product.tags | join: ' '
+  assign kind = product.type | append: ' ' | append: product.title | append: ' ' | append: tags_str | downcase
+  assign long = false
+  assign long_words = 'pant,trouser,pantalon,short,skirt,gonna,jean,cargo,jogger,hose,bottom,rail-long' | split: ','
+  for w in long_words
+    if kind contains w
+      assign long = true
+    endif
+  endfor
+
+  assign colored = false
+  if color_value != blank and color_index != blank
+    assign colored = true
+    assign color_tag = color_value | handleize | prepend: '--' | append: '_rail-'
+  endif
+
+  comment
+    first variant of this colour (or of the product)
+  endcomment
+  assign cv = nil
+  for v in product.variants
+    if colored
+      if v.options[color_index] == color_value
+        if cv == nil or cv.available == false and v.available
+          assign cv = v
+        endif
+      endif
+    else
+      if cv == nil or cv.available == false and v.available
+        assign cv = v
+      endif
+    endif
+  endfor
+  if cv == nil
+    assign cv = product.selected_or_first_available_variant
+  endif
+
+  assign front = nil
+  assign back = nil
+  if colored and cv.featured_media
+    assign fsrc = cv.featured_media.preview_image.src | downcase
+    unless fsrc contains '_rail-'
+      assign front = cv.featured_media
+      assign back = cv.featured_media
+    endunless
+  endif
+  if front == nil
+    for m in product.media
+      if m.media_type == 'image'
+        assign msrc = m.preview_image.src | downcase
+        unless msrc contains '_rail-'
+          if front == nil
+            assign front = m
+          elsif back == nil
+            assign back = m
+          endif
+        endunless
+      endif
+    endfor
+  endif
+  if back == nil
+    assign back = front
+  endif
+
+  assign available = product.available
+  assign price = product.price
+  assign compare = product.compare_at_price
+  assign url = product.url
+  assign title = product.title
+  if colored
+    assign available = false
+    for v in product.variants
+      if v.options[color_index] == color_value and v.available
+        assign available = true
+      endif
+    endfor
+    assign price = cv.price
+    assign compare = cv.compare_at_price
+    assign url = product.url | append: '?variant=' | append: cv.id
+    assign title = product.title | append: ' — ' | append: color_value
+  endif
+  assign sep = ''
+-%}
+{
+  "id": {{ product.id | json }},
+  "handle": {{ product.handle | json }},
+  "turntable": {{ product.metafields.custom.turntable.value | default: product.handle | json }},
+  "url": {{ url | json }},
+  "title": {{ title | json }},
+  "color": {% if colored %}{{ color_value | json }}{% else %}null{% endif %},
+  "type": {{ product.type | json }},
+  {%- comment -%} gender from Shopify's category field "Genere di destinazione" (shopify.target-gender) + the product tags {%- endcomment -%}
+  {%- assign gtags = '' -%}
+  {%- for g in product.metafields.shopify['target-gender'].value -%}
+    {%- assign gl = g.label.value | default: g.label | downcase -%}
+    {%- assign gtags = gtags | append: '~' | append: gl -%}
+  {%- endfor -%}
+  {%- assign gsplit = gtags | remove_first: '~' | split: '~' -%}
+  "tags": {{ product.tags | concat: gsplit | json }},
+  "cols": [
+    {%- assign csep = '' -%}
+    {%- assign me = product.handle | prepend: '|' | append: '|' -%}
+    {%- for b in col_blocks -%}
+      {%- if b.settings.collection != blank -%}
+        {%- assign hs = b.settings.collection.products | map: 'handle' | join: '|' | prepend: '|' | append: '|' -%}
+        {%- if hs contains me -%}{{ csep }}{{ b.id | json }}{%- assign csep = ',' -%}{%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  ],
+  "available": {{ available | json }},
+  "price": {{ price | json }},
+  "compare": {{ compare | json }},
+  "description": {{ product.description | strip_html | strip | truncatewords: 60 | json }},
+  "long": {{ long | json }},
+  "media": [
+    {%- if rail -%}
+      {%- for f in product.metafields.custom.rail_photos.value -%}
+        {%- if f.preview_image -%}
+          {%- assign fsrc = f.preview_image.src | downcase -%}
+          {%- if colored -%}{%- unless fsrc contains color_tag -%}{%- continue -%}{%- endunless -%}{%- endif -%}
+          {{ sep }}{{ f.preview_image | image_url: width: 1400 | json }}{%- assign sep = ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- for img in product.images -%}
+      {%- assign isrc = img.src | downcase -%}
+      {%- if isrc contains '_rail-' -%}
+        {%- unless rail -%}{%- continue -%}{%- endunless -%}
+        {%- if colored -%}{%- unless isrc contains color_tag -%}{%- continue -%}{%- endunless -%}{%- endif -%}
+      {%- endif -%}
+      {{ sep }}{{ img | image_url: width: 1400 | json }}{%- assign sep = ',' -%}
+    {%- endfor -%}
+  ],
+  "options": [
+    {%- for option in product.options_with_values -%}
+      {%- if colored and forloop.index0 == color_index -%}
+        { "name": {{ option.name | json }}, "values": [{{ color_value | json }}] }
+      {%- else -%}
+        { "name": {{ option.name | json }}, "values": {{ option.values | json }} }
+      {%- endif -%}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ],
+  {%- assign sep = '' -%}
+  "variants": [
+    {%- for v in product.variants -%}
+      {%- if colored -%}{%- unless v.options[color_index] == color_value -%}{%- continue -%}{%- endunless -%}{%- endif -%}
+      {{ sep }}{
+        "id": {{ v.id | json }},
+        "title": {{ v.title | json }},
+        "available": {{ v.available | json }},
+        "price": {{ v.price | json }},
+        "compare": {{ v.compare_at_price | json }},
+        "options": {{ v.options | json }},
+        "stock": {% if v.inventory_management == 'shopify' and v.inventory_policy == 'deny' %}{{ v.inventory_quantity | json }}{% else %}null{% endif %},
+        "image": {% if v.featured_image %}{{ v.featured_image | image_url: width: 1400 | json }}{% else %}null{% endif %}
+      }{%- assign sep = ',' -%}
+    {%- endfor -%}
+  ],
+  "front": {% if front %}{ "src": {{ front.preview_image | image_url: width: 1400 | json }}, "small": {{ front.preview_image | image_url: width: 700 | json }}, "ratio": {{ front.preview_image.aspect_ratio | default: 0.8 | json }}, "alt": {{ front.alt | default: title | json }} }{% else %}null{% endif %},
+  "back": {% if back %}{ "src": {{ back.preview_image | image_url: width: 1400 | json }}, "small": {{ back.preview_image | image_url: width: 700 | json }}, "ratio": {{ back.preview_image.aspect_ratio | default: 0.8 | json }}, "alt": {{ back.alt | default: title | json }} }{% else %}null{% endif %}
+}

@@ -1,0 +1,24 @@
+{%- liquid
+  assign words = section.settings.text | split: '·'
+-%}
+<div class="marquee" aria-label="{{ section.settings.text | escape }}" role="note">
+  <div class="marquee__track" aria-hidden="true" style="--speed: {{ section.settings.speed }}s">
+    {%- for i in (1..4) -%}
+      <span class="marquee__group">
+        {%- for w in words -%}<span{% if w contains '%' %} class="is-offer"{% endif %}>{{ w | strip | escape }}</span><i></i>{%- endfor -%}
+      </span>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Marquee",
+  "class": "section-marquee",
+  "settings": [
+    { "type": "text", "id": "text", "label": "Words (separate with ·)", "default": "Black Friday · Tutto scontato del 70% · Black Friday · Everything 70% off" },
+    { "type": "range", "id": "speed", "label": "Loop duration", "min": 10, "max": 80, "step": 2, "unit": "s", "default": 36 }
+  ],
+  "presets": [{ "name": "Marquee" }]
+}
+{% endschema %}

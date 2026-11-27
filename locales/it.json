@@ -1,0 +1,96 @@
+{
+  "general": {
+    "skip_to_content": "Vai al contenuto",
+    "page": "Pagina {{ page }}",
+    "menu": "Menu",
+    "close": "Chiudi",
+    "country": "Paese / area geografica",
+    "language": "Lingua",
+    "update": "Aggiorna",
+    "payment_methods": "Metodi di pagamento",
+    "pagination": "Paginazione",
+    "not_found": "Questa pagina non è sull'appendino.",
+    "back_home": "Torna alla home"
+  },
+  "products": {
+    "add_to_bag": "Aggiungi al carrello",
+    "adding": "Aggiungo…",
+    "added": "Aggiunto al carrello",
+    "sold_out": "Esaurito",
+    "unavailable": "Non disponibile",
+    "coming_soon": "Presto disponibile",
+    "front": "Fronte",
+    "back": "Retro",
+    "side": "Profilo",
+    "turn_hint": "Tocca o trascina per girare",
+    "view": "Vista",
+    "view_details": "Tutti i dettagli",
+    "drag_to_turn": "Trascina per girare",
+    "previous": "Capo precedente",
+    "next": "Capo successivo",
+    "colour": "Colore",
+    "choose": "Scegli {{ option }}",
+    "demo_jacket": "Nocturne Jacket",
+    "demo_trousers": "Reflective Nylon Pants",
+    "demo_description": "Capo in anteprima. Sarà disponibile a breve.",
+    "choose_size": "Scegli la taglia",
+    "only_left": "Ultimi [count] pezzi",
+    "colours": "[count] colori",
+    "pieces": "[count] capi sull'appendino",
+    "last_one": "Ultimo pezzo disponibile"
+  },
+  "cart": {
+    "bag": "Carrello",
+    "empty": "Il tuo carrello è vuoto.",
+    "subtotal": "Subtotale",
+    "taxes_note": "Tasse e spedizione calcolate al checkout.",
+    "checkout": "Checkout",
+    "remove": "Rimuovi",
+    "quantity": "Quantità",
+    "update": "Aggiorna",
+    "continue": "Torna all'appendino",
+    "size": "Taglia",
+    "on_the_rail": "Dal tuo appendino",
+    "error": "Qualcosa è andato storto. Riprova."
+  },
+  "collections": {
+    "label": "Collezione",
+    "all": "Collezioni",
+    "empty": "Ancora nessun capo qui."
+  },
+  "search": {
+    "title": "Cerca",
+    "placeholder": "Cerca sull'appendino",
+    "submit": "Cerca",
+    "no_results": "Nessun risultato per “{{ terms }}”."
+  },
+  "newsletter": {
+    "email": "Indirizzo email",
+    "subscribe": "Iscriviti",
+    "success": "Grazie — sei nella lista."
+  },
+  "contact": {
+    "name": "Nome",
+    "email": "Email",
+    "message": "Messaggio",
+    "send": "Invia",
+    "success": "Grazie per averci scritto. Ti risponderemo presto."
+  },
+  "password": {
+    "enter": "Entra con password",
+    "password": "Password"
+  },
+  "gift_card": {
+    "title": "Carta regalo",
+    "expired": "Questa carta regalo non è più valida.",
+    "shop": "Vai al negozio"
+  },
+  "rail": {
+    "mode": "Aspetto appendino",
+    "dark": "Dark",
+    "light": "Light",
+    "filters": "Filtra i capi",
+    "types": "Tipologia",
+    "collections": "Collezioni"
+  }
+}

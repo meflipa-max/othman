@@ -1,0 +1,96 @@
+{
+  "general": {
+    "skip_to_content": "Skip to content",
+    "page": "Page {{ page }}",
+    "menu": "Menu",
+    "close": "Close",
+    "country": "Country / region",
+    "language": "Language",
+    "update": "Update",
+    "payment_methods": "Payment methods",
+    "pagination": "Pagination",
+    "not_found": "This page is not on the rail.",
+    "back_home": "Back to home"
+  },
+  "products": {
+    "add_to_bag": "Add to cart",
+    "adding": "Adding…",
+    "added": "Added to cart",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "coming_soon": "Coming soon",
+    "front": "Front",
+    "back": "Back",
+    "side": "Side",
+    "turn_hint": "Tap or drag to turn",
+    "view": "View",
+    "view_details": "Full details",
+    "drag_to_turn": "Drag to turn",
+    "previous": "Previous piece",
+    "next": "Next piece",
+    "colour": "Colour",
+    "choose": "Choose {{ option }}",
+    "demo_jacket": "Nocturne Jacket",
+    "demo_trousers": "Reflective Nylon Pants",
+    "demo_description": "Preview piece. This item will be available soon.",
+    "choose_size": "Choose your size",
+    "only_left": "Only [count] left",
+    "colours": "[count] colours",
+    "pieces": "[count] pieces on the rail",
+    "last_one": "Last one left"
+  },
+  "cart": {
+    "bag": "Cart",
+    "empty": "Your cart is empty.",
+    "subtotal": "Subtotal",
+    "taxes_note": "Taxes and shipping calculated at checkout.",
+    "checkout": "Checkout",
+    "remove": "Remove",
+    "quantity": "Quantity",
+    "update": "Update",
+    "continue": "Back to the rail",
+    "size": "Size",
+    "on_the_rail": "From your rail",
+    "error": "Something went wrong. Please try again."
+  },
+  "collections": {
+    "label": "Collection",
+    "all": "Collections",
+    "empty": "No pieces here yet."
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search the rail",
+    "submit": "Search",
+    "no_results": "No results for “{{ terms }}”."
+  },
+  "newsletter": {
+    "email": "Email address",
+    "subscribe": "Subscribe",
+    "success": "Thank you — you are on the list."
+  },
+  "contact": {
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send",
+    "success": "Thanks for writing. We will get back to you soon."
+  },
+  "password": {
+    "enter": "Enter with password",
+    "password": "Password"
+  },
+  "gift_card": {
+    "title": "Gift card",
+    "expired": "This gift card is no longer valid.",
+    "shop": "Shop now"
+  },
+  "rail": {
+    "mode": "Rail look",
+    "dark": "Dark",
+    "light": "Light",
+    "filters": "Filter the pieces",
+    "types": "Garment type",
+    "collections": "Collections"
+  }
+}

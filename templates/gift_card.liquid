@@ -1,0 +1,22 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ 'gift_card.title' | t }} – {{ shop.name }}</title>
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body>
+    <main class="page-wrap page-wrap--center">
+      <img class="password__logo" src="{{ 'othman-logo.png' | asset_url }}" alt="{{ shop.name }}" width="855" height="119">
+      <p class="label">{{ 'gift_card.title' | t }}</p>
+      <h1 class="page-title">{{ gift_card.balance | money }}</h1>
+      {%- if gift_card.enabled == false or gift_card.expired -%}<p class="empty">{{ 'gift_card.expired' | t }}</p>{%- endif -%}
+      <p class="gift-code">{{ gift_card.code | format_code }}</p>
+      {%- if gift_card.pass_url -%}<a href="{{ gift_card.pass_url }}" class="btn btn--line"><span>Apple Wallet</span></a>{%- endif -%}
+      <a class="btn btn--solid" href="{{ shop.url }}">{{ 'gift_card.shop' | t }}</a>
+    </main>
+  </body>
+</html>

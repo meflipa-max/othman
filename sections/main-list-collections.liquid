@@ -1,0 +1,14 @@
+<section class="page-wrap">
+  <header class="page-head">
+    <h1 class="page-title">{{ 'collections.all' | t }}</h1>
+  </header>
+  <ul class="link-list">
+    {%- for collection in collections -%}
+      <li><a href="{{ collection.url }}"><span>{{ collection.title | escape }}</span><span class="label">{{ collection.products_count }}</span></a></li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% schema %}
+{ "name": "Collections list", "class": "section-main-list-collections", "settings": [] }
+{% endschema %}

@@ -1,0 +1,17 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "header": {
+      "type": "header",
+      "blocks": {
+        "link-shop": { "type": "link", "settings": { "label": "Shop", "href": "/#shop" } },
+        "link-aw": { "type": "link", "settings": { "label": "AW 26", "href": "/#story" } },
+        "link-news": { "type": "link", "settings": { "label": "Newsletter", "href": "/#newsletter" } }
+      },
+      "block_order": ["link-shop", "link-aw", "link-news"],
+      "settings": { "logo_width": 148, "logo_width_mobile": 112 }
+    }
+  },
+  "order": ["header"]
+}

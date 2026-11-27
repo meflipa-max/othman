@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "hanger-studio",
+      "settings": {
+        "collection": "black-friday-26"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

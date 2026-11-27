@@ -1,0 +1,44 @@
+<section class="page-wrap page-wrap--narrow">
+  <header class="page-head">
+    <h1 class="page-title">{{ 'cart.bag' | t }}</h1>
+  </header>
+
+  {%- if cart.item_count > 0 -%}
+    <form action="{{ routes.cart_url }}" method="post" class="cart-page" id="CartPageForm">
+      <ul class="cart-lines">
+        {%- for item in cart.items -%}
+          <li class="line">
+            <a class="line__media" href="{{ item.url }}">
+              {%- if item.image -%}{{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+            </a>
+            <div class="line__info">
+              <a class="line__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+              {%- unless item.product.has_only_default_variant -%}<p class="line__variant">{{ item.variant.title | escape }}</p>{%- endunless -%}
+              <p class="line__price">{{ item.final_line_price | money }}</p>
+              <div class="line__qty">
+                <label class="visually-hidden" for="Qty-{{ forloop.index }}">{{ 'cart.quantity' | t }}</label>
+                <input class="qty-input" id="Qty-{{ forloop.index }}" type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric">
+                <a class="link" href="{{ item.url_to_remove }}">{{ 'cart.remove' | t }}</a>
+              </div>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+      <div class="cart-sum">
+        <div class="drawer__row"><span class="label">{{ 'cart.subtotal' | t }}</span><span>{{ cart.total_price | money_with_currency }}</span></div>
+        <p class="drawer__note">{{ 'cart.taxes_note' | t }}</p>
+        <div class="cart-sum__actions">
+          <button type="submit" name="update" class="btn btn--line">{{ 'cart.update' | t }}</button>
+          <button type="submit" name="checkout" class="btn btn--solid">{{ 'cart.checkout' | t }}</button>
+        </div>
+      </div>
+    </form>
+  {%- else -%}
+    <p class="empty">{{ 'cart.empty' | t }}</p>
+    <a class="btn btn--line" href="{{ routes.root_url }}#shop"><span>{{ 'cart.continue' | t }}</span></a>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{ "name": "Cart", "class": "section-main-cart", "settings": [] }
+{% endschema %}

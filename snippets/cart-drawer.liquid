@@ -1,0 +1,32 @@
+<div class="drawer" data-cart-drawer hidden role="dialog" aria-modal="true" aria-labelledby="CartDrawerTitle">
+  <div class="drawer__backdrop" data-cart-close></div>
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <h2 class="drawer__title" id="CartDrawerTitle">{{ 'cart.bag' | t }} <span class="drawer__count" data-cart-count>{{ cart.item_count }}</span></h2>
+      <button type="button" class="icon-btn" data-cart-close aria-label="{{ 'general.close' | t }}">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer__rail" aria-hidden="true"><i></i></div>
+    <div class="drawer__body" data-cart-items>
+      {%- comment -%} Rendered by othman.js from /cart.js {%- endcomment -%}
+      {%- if cart.item_count == 0 -%}
+        <p class="drawer__empty">{{ 'cart.empty' | t }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="drawer__foot" data-cart-foot {% if cart.item_count == 0 %}hidden{% endif %}>
+      <div class="drawer__row">
+        <span class="label">{{ 'cart.subtotal' | t }}</span>
+        <span class="drawer__subtotal" data-cart-subtotal>{{ cart.total_price | money_with_currency }}</span>
+      </div>
+      <p class="drawer__note">{{ 'cart.taxes_note' | t }}</p>
+      <form action="{{ routes.cart_url }}" method="post" class="drawer__checkout">
+        <button type="submit" name="checkout" class="drawer__go"><span>{{ 'cart.checkout' | t }}</span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+      </form>
+      <button type="button" class="drawer__back" data-cart-close>{{ 'cart.continue' | t }}</button>
+    </div>
+    <p class="drawer__error" data-cart-error role="alert" hidden></p>
+  </div>
+</div>

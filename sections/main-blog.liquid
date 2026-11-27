@@ -1,0 +1,15 @@
+<section class="page-wrap">
+  <header class="page-head"><h1 class="page-title">{{ blog.title | escape }}</h1></header>
+  {%- paginate blog.articles by 12 -%}
+    <ul class="link-list">
+      {%- for article in blog.articles -%}
+        <li><a href="{{ article.url }}"><span>{{ article.title | escape }}</span><span class="label">{{ article.published_at | date: '%d.%m.%Y' }}</span></a></li>
+      {%- endfor -%}
+    </ul>
+    {%- if paginate.pages > 1 -%}<nav class="pagination">{{ paginate | default_pagination }}</nav>{%- endif -%}
+  {%- endpaginate -%}
+</section>
+
+{% schema %}
+{ "name": "Blog", "class": "section-main-blog", "settings": [] }
+{% endschema %}

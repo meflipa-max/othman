@@ -1,0 +1,21 @@
+{
+  "current": {
+    "color_background": "#0a0a0b",
+    "color_text": "#efede8",
+    "color_muted": "#8b8a87",
+    "color_spotlight": "#2a3342",
+    "color_accent": "#efede8",
+    "social_instagram": "https://www.instagram.com/othmanworld",
+    "social_tiktok": "https://www.tiktok.com/@othmanworld",
+    "social_facebook": "https://www.facebook.com/people/Othman/61564446038493/"
+  },
+  "presets": {
+    "Default": {
+      "color_background": "#0a0a0b",
+      "color_text": "#efede8",
+      "color_muted": "#8b8a87",
+      "color_spotlight": "#2a3342",
+      "color_accent": "#efede8"
+    }
+  }
+}

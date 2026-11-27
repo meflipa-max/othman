@@ -1,0 +1,110 @@
+{%- comment -%}
+  The pieces hanging on the rail, as links (mode: 'html') or as the JSON array items (mode: 'json').
+  Both modes run the same loop so the indexes always match.
+  A product whose hanger photos are tagged by colour (…--<colour>_rail-front…, see garment-json)
+  hangs once per colour; clicking a colour opens it with that colour preselected.
+  hide_plain: skip products / colours that have no hanger photos (they cannot look real on the rail).
+  col_blocks: the section's "Collection" blocks (each piece lists the ones it belongs to); a product that is in
+  several collections hangs once.
+  tt_raw: the theme's turntables manifest (pieces whose hanger photos ship with the theme)
+  include_all: with collection blocks, also hang every other product (collections.all) after the collections' pieces
+  Accepts: products, limit, mode, hide_plain, col_blocks, include_all, tt_raw
+  Sources are walked one after the other (never merged with `concat`: Shopify returns an empty list when
+  concatenating collection.products, which left the rail empty and showed the demo pieces).
+{%- endcomment -%}
+{%- assign idx = 0 -%}
+{%- assign seen = '|' -%}
+{%- assign n_src = 1 -%}
+{%- if col_blocks.size > 0 -%}{%- assign n_src = col_blocks.size | plus: 1 -%}{%- endif -%}
+{%- for si in (1..n_src) -%}
+{%- liquid
+  assign plist = nil
+  if col_blocks.size > 0
+    assign bi = si | minus: 1
+    if bi < col_blocks.size
+      assign blk = col_blocks[bi]
+      if blk.settings.collection != blank
+        assign plist = blk.settings.collection.products
+      endif
+    elsif include_all
+      assign plist = collections.all.products
+    endif
+  else
+    assign plist = products
+  endif
+-%}
+{%- if plist == nil -%}{%- continue -%}{%- endif -%}
+{%- for product in plist -%}
+  {%- if idx >= limit -%}{%- break -%}{%- endif -%}
+  {%- assign hk = product.handle | append: '|' -%}
+  {%- if seen contains hk -%}{%- continue -%}{%- endif -%}
+  {%- assign seen = seen | append: hk -%}
+  {%- liquid
+    assign color_index = nil
+    for o in product.options_with_values
+      assign oname = o.name | downcase
+      if oname contains 'colo' or oname contains 'farbe'
+        assign color_index = forloop.index0
+        assign copt = o
+        break
+      endif
+    endfor
+
+    assign all_src = '|'
+    for f in product.metafields.custom.rail_photos.value
+      if f.preview_image
+        assign s = f.preview_image.src | downcase
+        assign all_src = all_src | append: s | append: '|'
+      endif
+    endfor
+    for img in product.images
+      assign s = img.src | downcase
+      if s contains '_rail-'
+        assign all_src = all_src | append: s | append: '|'
+      endif
+    endfor
+
+    assign tagged = false
+    if color_index != nil and copt.values.size > 1
+      for val in copt.values
+        assign vtag = val | handleize | prepend: '--' | append: '_rail-'
+        if all_src contains vtag
+          assign tagged = true
+        endif
+      endfor
+    endif
+  -%}
+  {%- liquid
+    assign tt_key = product.metafields.custom.turntable.value | default: product.handle | prepend: '"' | append: '": {'
+    assign in_theme = false
+    if tt_raw contains tt_key
+      assign in_theme = true
+    endif
+  -%}
+  {%- if hide_plain and all_src == '|' and in_theme == false -%}{%- continue -%}{%- endif -%}
+  {%- if tagged -%}
+    {%- for val in copt.values -%}
+      {%- if idx >= limit -%}{%- break -%}{%- endif -%}
+      {%- if hide_plain -%}
+        {%- assign vtag = val | handleize | prepend: '--' | append: '_rail-' -%}
+        {%- unless all_src contains vtag -%}{%- continue -%}{%- endunless -%}
+      {%- endif -%}
+      {%- if mode == 'json' -%}
+        {%- if idx > 0 -%},{%- endif -%}
+        {%- render 'garment-json', product: product, rail: true, color_index: color_index, color_value: val, col_blocks: col_blocks -%}
+      {%- else -%}
+        {%- render 'garment-link', product: product, index: idx, color_index: color_index, color_value: val -%}
+      {%- endif -%}
+      {%- assign idx = idx | plus: 1 -%}
+    {%- endfor -%}
+  {%- else -%}
+    {%- if mode == 'json' -%}
+      {%- if idx > 0 -%},{%- endif -%}
+      {%- render 'garment-json', product: product, rail: true, col_blocks: col_blocks -%}
+    {%- else -%}
+      {%- render 'garment-link', product: product, index: idx -%}
+    {%- endif -%}
+    {%- assign idx = idx | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- endfor -%}

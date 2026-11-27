@@ -1,0 +1,26 @@
+<section class="page-wrap">
+  <header class="page-head">
+    <p class="label">{{ 'collections.label' | t }}</p>
+    <h1 class="page-title">{{ collection.title | escape }}</h1>
+    {%- if collection.description != blank -%}<div class="rte page-intro">{{ collection.description }}</div>{%- endif -%}
+  </header>
+
+  {%- paginate collection.products by 24 -%}
+    {%- if collection.products.size > 0 -%}
+      <div class="grid">
+        {%- for product in collection.products -%}
+          {%- render 'product-card', product: product -%}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <p class="empty">{{ 'collections.empty' | t }}</p>
+    {%- endif -%}
+    {%- if paginate.pages > 1 -%}
+      <nav class="pagination" aria-label="{{ 'general.pagination' | t }}">{{ paginate | default_pagination }}</nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
+
+{% schema %}
+{ "name": "Collection", "class": "section-main-collection", "settings": [] }
+{% endschema %}

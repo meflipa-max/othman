@@ -1,0 +1,93 @@
+<footer class="site-footer">
+  <div class="site-footer__grid">
+    <div class="site-footer__col">
+      <p class="label">{{ section.settings.social_heading | escape }}</p>
+      <ul class="site-footer__list">
+        {%- if settings.social_instagram != blank -%}<li><a href="{{ settings.social_instagram }}" target="_blank" rel="noopener">Instagram</a></li>{%- endif -%}
+        {%- if settings.social_tiktok != blank -%}<li><a href="{{ settings.social_tiktok }}" target="_blank" rel="noopener">TikTok</a></li>{%- endif -%}
+        {%- if settings.social_facebook != blank -%}<li><a href="{{ settings.social_facebook }}" target="_blank" rel="noopener">Facebook</a></li>{%- endif -%}
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <p class="label">{{ section.settings.menu_heading | escape }}</p>
+      <ul class="site-footer__list">
+        {%- for link in section.settings.menu.links -%}
+          <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <p class="label">{{ section.settings.legal_heading | escape }}</p>
+      <ul class="site-footer__list">
+        {%- for policy in shop.policies -%}
+          {%- if policy != blank -%}
+            <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    <div class="site-footer__col site-footer__col--loc">
+      {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
+        {%- form 'localization', class: 'loc-form', id: 'FooterLocalization' -%}
+          {%- if localization.available_countries.size > 1 -%}
+            <label class="label" for="FooterCountry">{{ 'general.country' | t }}</label>
+            <div class="select-wrap">
+              <select id="FooterCountry" name="country_code" onchange="this.form.submit()">
+                {%- for country in localization.available_countries -%}
+                  <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+                    {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endif -%}
+          {%- if localization.available_languages.size > 1 -%}
+            <label class="label" for="FooterLanguage">{{ 'general.language' | t }}</label>
+            <div class="select-wrap">
+              <select id="FooterLanguage" name="language_code" onchange="this.form.submit()">
+                {%- for language in localization.available_languages -%}
+                  <option value="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+                    {{ language.endonym_name | capitalize }}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endif -%}
+          <noscript><button class="btn btn--ghost" type="submit">{{ 'general.update' | t }}</button></noscript>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="site-footer__mark" aria-hidden="true">
+    <img src="{{ 'othman-logo.png' | asset_url }}" alt="" width="855" height="119" loading="lazy">
+  </div>
+
+  <div class="site-footer__base">
+    <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</span>
+    {%- if section.settings.show_payment_icons -%}
+      <ul class="payment-icons" aria-label="{{ 'general.payment_methods' | t }}">
+        {%- for type in shop.enabled_payment_types -%}
+          <li>{{ type | payment_type_svg_tag: class: 'payment-icon' }}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "section-footer",
+  "settings": [
+    { "type": "text", "id": "social_heading", "label": "Social heading", "default": "Follow" },
+    { "type": "text", "id": "menu_heading", "label": "Menu heading", "default": "Info" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" },
+    { "type": "text", "id": "legal_heading", "label": "Legal heading", "default": "Legal" },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true }
+  ]
+}
+{% endschema %}
